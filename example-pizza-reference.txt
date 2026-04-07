@@ -1,0 +1,30 @@
+PIZZA SHOP REFERENCE GUIDE
+
+=== MENU CATEGORIES ===
+- Classic Pizzas: Margherita, Pepperoni, Hawaiian, Vegetarian
+- Specialty Pizzas: BBQ Chicken, Meat Lovers, Four Cheese, Mediterranean
+- Gourmet Pizzas: Truffle Mushroom, Prosciutto & Arugula, Seafood Delight
+
+=== SIZES ===
+Small (10"), Medium (12"), Large (14"), Extra Large (16")
+
+=== CRUST TYPES ===
+Thin, Regular, Thick, Stuffed, Gluten-Free
+
+=== POPULAR TOPPINGS ===
+Meats: Pepperoni, Sausage, Bacon, Ham, Chicken
+Veggies: Mushrooms, Peppers, Onions, Olives, Tomatoes
+Cheeses: Mozzarella, Parmesan, Feta, Ricotta
+
+=== PRICING ===
+Classic: $12-$18
+Specialty: $15-$22
+Gourmet: $18-$25
+Extra toppings: $2 each
+
+=== SERVICES ===
+- Delivery within 5 miles (30-45 min)
+- Pickup available (20 min)
+- Free delivery over $30
+- Custom orders accepted
+- Dietary accommodations available
