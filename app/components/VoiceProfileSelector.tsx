@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Headphones, ChevronDown } from 'lucide-react';
 import { VoiceProfile, VOICE_PROFILES } from '../lib/voiceEngine';
 
 interface VoiceProfileSelectorProps {
@@ -17,6 +18,24 @@ export default function VoiceProfileSelector({
 }: VoiceProfileSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen]);
 
   const profileCategories = {
     all: 'All Voices',
@@ -78,7 +97,7 @@ export default function VoiceProfileSelector({
   const currentProfileInfo = getProfileDisplayInfo(currentProfile);
 
   return (
-    <div className="relative w-full max-w-md">
+    <div className="relative w-full max-w-md" ref={dropdownRef}>
       {/* Current Selection Display */}
       <motion.button
         whileHover={{ scale: disabled ? 1 : 1.02 }}
@@ -92,7 +111,9 @@ export default function VoiceProfileSelector({
         `}
       >
         <div className="flex items-center gap-3">
-          <span className="text-2xl">{currentProfileInfo?.icon}</span>
+          <div className="p-2 rounded-lg bg-teal-500/20">
+            <Headphones className="w-6 h-6 text-teal-400" />
+          </div>
           <div className="text-left">
             <div className="font-semibold">{currentProfileInfo?.name}</div>
             <div className="text-xs text-white/60">
@@ -100,23 +121,24 @@ export default function VoiceProfileSelector({
             </div>
           </div>
         </div>
-        <motion.span
+        <motion.div
           animate={{ rotate: isOpen ? 180 : 0 }}
           transition={{ duration: 0.2 }}
-          className="text-white/60"
         >
-          ▼
-        </motion.span>
+          <ChevronDown className="w-5 h-5 text-white/60" />
+        </motion.div>
       </motion.button>
 
       {/* Dropdown Menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            className="absolute top-full mt-2 left-0 right-0 glass-solid rounded-xl p-4 z-50 max-h-96 overflow-y-auto custom-scrollbar shadow-2xl"
+            initial={{ opacity: 0, y: -5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -5 }}
+            transition={{ duration: 0.15 }}
+            className="absolute top-full mt-2 left-0 right-0 glass-solid rounded-xl p-4 z-[9999] max-h-96 overflow-y-auto custom-scrollbar shadow-2xl"
+            style={{ position: 'absolute' }}
           >
             {/* Category Tabs */}
             <div className="flex flex-wrap gap-2 mb-4 pb-3 border-b border-white/20">
@@ -125,9 +147,9 @@ export default function VoiceProfileSelector({
                   key={key}
                   onClick={() => setSelectedCategory(key)}
                   className={`
-                    px-3 py-1 rounded-lg text-xs font-medium transition-all
+                    px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200
                     ${selectedCategory === key 
-                      ? 'bg-purple-500 text-white' 
+                      ? 'bg-teal-500 text-white' 
                       : 'bg-white/10 text-white/70 hover:bg-white/20'
                     }
                   `}
@@ -152,26 +174,28 @@ export default function VoiceProfileSelector({
                       setIsOpen(false);
                     }}
                     className={`
-                      w-full text-left p-3 rounded-lg transition-all
+                      w-full text-left p-3 rounded-lg transition-all duration-200
                       ${currentProfile === profileName 
-                        ? 'bg-purple-500/30 border border-purple-400' 
+                        ? 'bg-teal-500/30 border border-teal-400' 
                         : 'hover:bg-white/10'
                       }
                     `}
                   >
                     <div className="flex items-start gap-3">
-                      <span className="text-xl">{info.icon}</span>
+                      <div className="p-2 rounded-lg bg-white/10">
+                        <Headphones className="w-5 h-5 text-white/70" />
+                      </div>
                       <div className="flex-1">
                         <div className="font-medium text-white">{info.name}</div>
                         <div className="text-xs text-white/60 mt-1">
                           <span className="inline-block mr-3">
-                            🎭 {info.profile.voiceRange}
+                            {info.profile.voiceRange}
                           </span>
                           <span className="inline-block mr-3">
-                            🌍 {info.profile.accent.toUpperCase()}
+                            {info.profile.accent.toUpperCase()}
                           </span>
                           <span className="inline-block">
-                            💬 {info.profile.tone}
+                            {info.profile.tone}
                           </span>
                         </div>
                         <div className="text-xs text-white/50 mt-1">
@@ -182,7 +206,7 @@ export default function VoiceProfileSelector({
                         <motion.div
                           initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
-                          className="w-2 h-2 bg-purple-400 rounded-full mt-2"
+                          className="status-dot"
                         />
                       )}
                     </div>
@@ -193,8 +217,9 @@ export default function VoiceProfileSelector({
 
             {/* Voice Customization Hint */}
             <div className="mt-4 pt-3 border-t border-white/20">
-              <div className="text-xs text-white/50 text-center">
-                💡 Each voice profile includes customized tone, accent, and vocabulary
+              <div className="text-xs text-white/50 text-center flex items-center justify-center gap-2">
+                <Headphones className="w-3 h-3" />
+                Each voice profile includes customized tone, accent, and vocabulary
               </div>
             </div>
           </motion.div>

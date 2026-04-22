@@ -1,0 +1,134 @@
+HOW TO CREATE Q&A DOCUMENTS FOR THE AI AVATAR
+
+The system now supports two types of knowledge documents:
+
+1. Q&A FORMAT (Recommended for Customer Support)
+   - Use this when you have specific questions and exact answers
+   - The AI will match user questions (even paraphrased) to your Q&A pairs
+   - Provides consistent, accurate answers
+
+2. REFERENCE MATERIAL FORMAT
+   - Use this for general information documents
+   - The AI will learn from the content and answer naturally
+   - More flexible but less precise
+
+=== SUPPORTED FILE FORMATS ===
+
+✓ .txt - Plain text files
+✓ .docx - Microsoft Word documents (NEW!)
+✓ .pdf - PDF documents
+✓ .json - JSON files
+✓ .md - Markdown files
+
+=== Q&A FORMAT STRUCTURE ===
+
+Use this exact format in ANY supported file type:
+
+Q: [Your question here]
+A: [Your answer here]
+
+Q: [Next question]
+A: [Next answer]
+
+EXAMPLE:
+
+Q: What are your business hours?
+A: We are open Monday to Friday from 9 AM to 6 PM EST.
+
+Q: How can I contact support?
+A: You can email us at support@example.com or call 1-800-123-4567.
+
+=== CREATING A .DOCX Q&A DOCUMENT ===
+
+1. Open Microsoft Word
+2. Type your questions and answers using the Q: and A: format
+3. You can use formatting (bold, italics) - it will be preserved as text
+4. Save as .docx
+5. Upload through the Knowledge Base Manager
+
+EXAMPLE WORD DOCUMENT STRUCTURE:
+
+Q: What are your business hours?
+A: We are open Monday to Friday from 9 AM to 6 PM EST.
+
+Q: How can I contact support?
+A: You can email us at support@example.com or call 1-800-123-4567.
+
+Q: What is your return policy?
+A: We offer a 30-day money-back guarantee on all products.
+
+=== HOW IT WORKS ===
+
+When a user asks a question, the AI will:
+1. Analyze the user's question
+2. Find the most similar question in your Q&A document
+3. Return the corresponding answer
+4. Handle paraphrasing automatically
+
+EXAMPLES OF MATCHING:
+
+User asks: "When do you open?"
+→ Matches: "What are your business hours?"
+→ Returns: "We are open Monday to Friday from 9 AM to 6 PM EST."
+
+User asks: "How do I get in touch?"
+→ Matches: "How can I contact support?"
+→ Returns: "You can email us at support@example.com or call 1-800-123-4567."
+
+User asks: "Can I return my purchase?"
+→ Matches: "What is your return policy?"
+→ Returns: [Your return policy answer]
+
+=== BEST PRACTICES ===
+
+1. Be Specific: Write clear, complete answers
+2. Cover Variations: Include common ways people ask the same question
+3. Organize by Topic: Group related Q&As together (use headings in Word)
+4. Keep Answers Concise: Aim for 2-3 sentences per answer
+5. Update Regularly: Add new Q&As as you get new questions
+
+=== TIPS FOR BETTER MATCHING ===
+
+✓ DO: Use natural language in questions
+✓ DO: Include common variations as separate Q&As
+✓ DO: Keep answers factual and specific
+✓ DO: Test with different phrasings
+✓ DO: Use Word's formatting for better organization
+
+✗ DON'T: Use overly technical language in questions
+✗ DON'T: Make answers too long (keep under 150 words)
+✗ DON'T: Include multiple topics in one answer
+
+=== EXAMPLE Q&A DOCUMENT ===
+
+See "example-qa-document.txt" for a complete example with:
+- Business information
+- Orders & shipping
+- Returns & refunds
+- Payment information
+- Product details
+
+You can copy this content into a Word document and save as .docx!
+
+=== UPLOADING YOUR Q&A DOCUMENT ===
+
+1. Create a .docx file (or .txt) with your Q&As
+2. Use the format: Q: ... A: ...
+3. Upload through the Knowledge Base Manager
+4. The AI will automatically detect it's a Q&A format
+5. Test by asking questions in different ways
+
+The system will use lower temperature (more precise) for Q&A documents
+to ensure consistent answers.
+
+=== TROUBLESHOOTING ===
+
+Problem: "File could not be parsed"
+Solution: Make sure your .docx file is a valid Word document, not corrupted
+
+Problem: "AI not matching questions correctly"
+Solution: Make sure you're using the exact format "Q:" and "A:" at the start of lines
+
+Problem: "Answers are too generic"
+Solution: Be more specific in your answers, include exact details like phone numbers, hours, etc.
+

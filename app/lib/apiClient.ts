@@ -114,12 +114,13 @@ export async function sendChatMessage(
   message: string,
   aiConfig: string,
   knowledgeBase: string,
-  language: string = 'en-US'
-): Promise<{ text: string; audio: string }> {
+  language: string = 'en-US',
+  enableBrowserDemo: boolean = false
+): Promise<{ text: string; audio: string; browserActions?: string[] }> {
   const client = getAPIClient();
 
   // Create cache key (hash of inputs)
-  const cacheKey = `${message}-${aiConfig}-${language}-${knowledgeBase.substring(0, 100)}`;
+  const cacheKey = `${message}-${aiConfig}-${language}-${knowledgeBase.substring(0, 100)}-${enableBrowserDemo}`;
   
   // Check cache
   const cached = responseCache.get(cacheKey);
@@ -137,7 +138,8 @@ export async function sendChatMessage(
         message, 
         aiConfig, 
         knowledgeBase,
-        language
+        language,
+        enableBrowserDemo
       })
     });
 

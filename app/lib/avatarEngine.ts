@@ -1,696 +1,427 @@
-// Layer 2 - Avatar Engine Implementation
-// Advanced avatar customization and brand alignment system
-
+// Avatar appearance configuration
 export interface AvatarAppearance {
-  // Avatar Appearance
-  avatarType: 'male' | 'female' | 'gender-neutral';
-  
-  // Skin Tones
-  skinTone: 'light' | 'medium' | 'dark' | 'custom';
-  customSkinColor?: string;
-  
-  // Hair Styles
-  hairStyle: 'short' | 'medium' | 'long' | 'bald' | 'custom';
-  hairColor: 'blonde' | 'brown' | 'black' | 'red' | 'gray' | 'custom';
-  customHairColor?: string;
-  
-  // Clothing Style
-  clothingStyle: 'business-suit' | 'blazer' | 'branded-tshirt' | 'casual' | 'uniform' | 'custom';
-  clothingColor: string;
-  brandLogo?: string;
-  
-  // Facial Details
-  facialDetails: {
-    beard: 'none' | 'light' | 'full' | 'goatee' | 'mustache';
-    glasses: 'none' | 'reading' | 'sunglasses' | 'designer';
-    accessories: string[]; // earrings, necklace, etc.
-  };
-  
-  // Expression Style
-  expressionStyle: 'neutral' | 'friendly' | 'confident' | 'professional' | 'energetic';
-  
-  // Custom Sales Avatar
-  customSalesAvatar?: {
-    enabled: boolean;
-    basedOnRealPerson: boolean;
-    photoReference?: string;
-    personalityTraits: string[];
-  };
+  skinTone: string;
+  hairStyle: string;
+  hairColor: string;
+  eyeColor: string;
+  outfit: string;
+  accessories: string[];
+  expression: string;
+  background: string;
 }
 
-export interface AvatarAnimations {
-  // Basic Animations
-  idle: string;
-  speaking: string;
-  listening: string;
-  thinking: string;
-  
-  // Gesture Animations
-  gestures: {
-    greeting: string;
-    pointing: string;
-    explaining: string;
-    agreeing: string;
-    disagreeing: string;
-  };
-  
-  // Emotional Expressions
-  emotions: {
-    happy: string;
-    concerned: string;
-    excited: string;
-    focused: string;
-    empathetic: string;
-  };
-}
-
+// Brand alignment configuration
 export interface BrandAlignment {
-  // Brand Colors
   primaryColor: string;
   secondaryColor: string;
   accentColor: string;
-  
-  // Brand Personality
-  brandPersonality: 'professional' | 'friendly' | 'premium' | 'casual' | 'innovative';
-  
-  // Industry Alignment
-  industry: 'finance' | 'healthcare' | 'technology' | 'retail' | 'education' | 'consulting';
-  
-  // Target Audience
-  targetAudience: 'executives' | 'consumers' | 'students' | 'professionals' | 'general';
+  brandPersonality: 'professional' | 'friendly' | 'energetic' | 'calm';
+  industry: string;
+  targetAudience: string;
 }
 
-// Predefined Avatar Profiles
+// Predefined avatar profiles
 export const AVATAR_PROFILES: Record<string, AvatarAppearance> = {
-  // Professional Avatars
-  corporateExecutive: {
-    avatarType: 'male',
-    skinTone: 'light',
-    hairStyle: 'short',
-    hairColor: 'gray',
-    clothingStyle: 'business-suit',
-    clothingColor: '#1a1a2e',
-    facialDetails: {
-      beard: 'none',
-      glasses: 'reading',
-      accessories: []
-    },
-    expressionStyle: 'confident'
-  },
-  
-  professionalConsultant: {
-    avatarType: 'female',
-    skinTone: 'medium',
-    hairStyle: 'medium',
-    hairColor: 'brown',
-    clothingStyle: 'blazer',
-    clothingColor: '#2c3e50',
-    facialDetails: {
-      beard: 'none',
-      glasses: 'designer',
-      accessories: ['earrings']
-    },
-    expressionStyle: 'professional'
-  },
-  
-  // Customer Service Avatars
   friendlySupport: {
-    avatarType: 'female',
-    skinTone: 'light',
-    hairStyle: 'medium',
-    hairColor: 'blonde',
-    clothingStyle: 'branded-tshirt',
-    clothingColor: '#3498db',
-    facialDetails: {
-      beard: 'none',
-      glasses: 'none',
-      accessories: []
-    },
-    expressionStyle: 'friendly'
-  },
-  
-  technicalExpert: {
-    avatarType: 'male',
-    skinTone: 'medium',
+    skinTone: '#f4c2a0',
     hairStyle: 'short',
-    hairColor: 'black',
-    clothingStyle: 'casual',
-    clothingColor: '#34495e',
-    facialDetails: {
-      beard: 'light',
-      glasses: 'reading',
-      accessories: []
-    },
-    expressionStyle: 'neutral'
+    hairColor: '#4a3728',
+    eyeColor: '#6b4423',
+    outfit: 'business-casual',
+    accessories: ['glasses'],
+    expression: 'friendly',
+    background: 'gradient-blue',
   },
-  
-  // Sales Avatars
-  salesRepresentative: {
-    avatarType: 'male',
-    skinTone: 'medium',
-    hairStyle: 'medium',
-    hairColor: 'brown',
-    clothingStyle: 'business-suit',
-    clothingColor: '#2c3e50',
-    facialDetails: {
-      beard: 'none',
-      glasses: 'none',
-      accessories: []
-    },
-    expressionStyle: 'energetic'
+  professionalAdvisor: {
+    skinTone: '#d4a574',
+    hairStyle: 'professional',
+    hairColor: '#2c1810',
+    eyeColor: '#3d2817',
+    outfit: 'formal',
+    accessories: [],
+    expression: 'confident',
+    background: 'gradient-gray',
   },
-  
-  // Healthcare Avatars
-  healthcareProvider: {
-    avatarType: 'female',
-    skinTone: 'dark',
-    hairStyle: 'short',
-    hairColor: 'black',
-    clothingStyle: 'uniform',
-    clothingColor: '#ffffff',
-    facialDetails: {
-      beard: 'none',
-      glasses: 'none',
-      accessories: []
-    },
-    expressionStyle: 'professional'
+  creativeExpert: {
+    skinTone: '#e8b896',
+    hairStyle: 'modern',
+    hairColor: '#8b4513',
+    eyeColor: '#4a7c59',
+    outfit: 'creative',
+    accessories: ['earrings'],
+    expression: 'enthusiastic',
+    background: 'gradient-purple',
   },
-  
-  // Educational Avatars
-  educator: {
-    avatarType: 'gender-neutral',
-    skinTone: 'medium',
-    hairStyle: 'medium',
-    hairColor: 'brown',
-    clothingStyle: 'casual',
-    clothingColor: '#8e44ad',
-    facialDetails: {
-      beard: 'none',
-      glasses: 'reading',
-      accessories: []
-    },
-    expressionStyle: 'friendly'
+  techSpecialist: {
+    skinTone: '#c68642',
+    hairStyle: 'tech',
+    hairColor: '#1a1a1a',
+    eyeColor: '#2e4057',
+    outfit: 'tech-casual',
+    accessories: ['headset'],
+    expression: 'focused',
+    background: 'gradient-teal',
   },
-  
-  // International Avatars
-  globalConsultant: {
-    avatarType: 'male',
-    skinTone: 'dark',
-    hairStyle: 'short',
-    hairColor: 'black',
-    clothingStyle: 'business-suit',
-    clothingColor: '#1a1a2e',
-    facialDetails: {
-      beard: 'light',
-      glasses: 'designer',
-      accessories: []
-    },
-    expressionStyle: 'confident'
-  }
 };
 
+// Avatar animation engine
 export class AvatarEngine {
-  private currentAppearance: AvatarAppearance;
-  private brandAlignment: BrandAlignment;
-  private animations: AvatarAnimations;
-  private canvasContext: CanvasRenderingContext2D | null = null;
+  private appearance: AvatarAppearance;
+  private brandAlignment?: BrandAlignment;
+  private canvas: HTMLCanvasElement | null = null;
+  private ctx: CanvasRenderingContext2D | null = null;
   private animationFrame: number | null = null;
-  
-  constructor(
-    appearance: AvatarAppearance = AVATAR_PROFILES.friendlySupport,
-    brandAlignment?: BrandAlignment
-  ) {
-    this.currentAppearance = appearance;
-    this.brandAlignment = brandAlignment || this.getDefaultBrandAlignment();
-    this.animations = this.getDefaultAnimations();
-  }
-  
-  private getDefaultBrandAlignment(): BrandAlignment {
-    return {
-      primaryColor: '#3498db',
-      secondaryColor: '#2c3e50',
-      accentColor: '#e74c3c',
-      brandPersonality: 'friendly',
-      industry: 'technology',
-      targetAudience: 'general'
-    };
-  }
-  
-  private getDefaultAnimations(): AvatarAnimations {
-    return {
-      idle: 'subtle-breathing',
-      speaking: 'mouth-movement',
-      listening: 'attentive-pose',
-      thinking: 'contemplative',
-      gestures: {
-        greeting: 'wave-hand',
-        pointing: 'index-finger',
-        explaining: 'open-palms',
-        agreeing: 'nod-head',
-        disagreeing: 'shake-head'
-      },
-      emotions: {
-        happy: 'smile-eyes-bright',
-        concerned: 'furrowed-brow',
-        excited: 'wide-smile',
-        focused: 'concentrated-look',
-        empathetic: 'soft-expression'
-      }
-    };
-  }
-  
-  // Set avatar appearance
-  setAppearance(appearance: AvatarAppearance): void {
-    this.currentAppearance = appearance;
-    this.updateAvatarDisplay();
-  }
-  
-  // Set predefined profile
-  setProfile(profileName: string): void {
-    if (AVATAR_PROFILES[profileName]) {
-      this.currentAppearance = AVATAR_PROFILES[profileName];
-      this.updateAvatarDisplay();
-    }
-  }
-  
-  // Set brand alignment
-  setBrandAlignment(brandAlignment: BrandAlignment): void {
+  private currentAnimation: 'idle' | 'listening' | 'speaking' = 'idle';
+  private animationTime = 0;
+
+  constructor(appearance: AvatarAppearance, brandAlignment?: BrandAlignment) {
+    this.appearance = appearance;
     this.brandAlignment = brandAlignment;
-    this.applyBrandAlignment();
   }
-  
-  private applyBrandAlignment(): void {
-    // Apply brand colors to clothing
-    this.currentAppearance.clothingColor = this.brandAlignment.primaryColor;
-    
-    // Adjust expression based on brand personality
-    switch (this.brandAlignment.brandPersonality) {
-      case 'professional':
-        this.currentAppearance.expressionStyle = 'professional';
-        break;
-      case 'friendly':
-        this.currentAppearance.expressionStyle = 'friendly';
-        break;
-      case 'premium':
-        this.currentAppearance.expressionStyle = 'confident';
-        break;
-      case 'casual':
-        this.currentAppearance.expressionStyle = 'neutral';
-        break;
-      case 'innovative':
-        this.currentAppearance.expressionStyle = 'energetic';
-        break;
-    }
-    
-    this.updateAvatarDisplay();
+
+  initializeCanvas(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.startAnimation();
   }
-  
-  // Initialize canvas rendering
-  initializeCanvas(canvas: HTMLCanvasElement): void {
-    if (typeof window === 'undefined') return;
-    
-    this.canvasContext = canvas.getContext('2d');
-    if (this.canvasContext) {
-      this.renderAvatar();
-    }
+
+  setAppearance(appearance: AvatarAppearance) {
+    this.appearance = appearance;
+    this.render();
   }
-  
-  // Render avatar on canvas
-  private renderAvatar(): void {
-    if (!this.canvasContext) return;
-    
-    const ctx = this.canvasContext;
-    const canvas = ctx.canvas;
-    
-    // Clear canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    // Set up drawing parameters
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
-    const scale = Math.min(canvas.width, canvas.height) / 300;
-    
-    // Draw avatar components
-    this.drawHead(ctx, centerX, centerY - 40 * scale, scale);
-    this.drawHair(ctx, centerX, centerY - 40 * scale, scale);
-    this.drawFacialFeatures(ctx, centerX, centerY - 40 * scale, scale);
-    this.drawClothing(ctx, centerX, centerY + 20 * scale, scale);
-    this.drawAccessories(ctx, centerX, centerY - 40 * scale, scale);
+
+  setBrandAlignment(brandAlignment: BrandAlignment) {
+    this.brandAlignment = brandAlignment;
+    this.render();
   }
-  
-  private drawHead(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
-    // Draw head shape
-    ctx.beginPath();
-    ctx.ellipse(x, y, 60 * scale, 70 * scale, 0, 0, Math.PI * 2);
-    ctx.fillStyle = this.getSkinColor();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+
+  animate(type: 'idle' | 'listening' | 'speaking') {
+    this.currentAnimation = type;
   }
-  
-  private drawHair(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
-    if (this.currentAppearance.hairStyle === 'bald') return;
-    
-    ctx.beginPath();
-    
-    // Different hair styles
-    switch (this.currentAppearance.hairStyle) {
-      case 'short':
-        ctx.ellipse(x, y - 20 * scale, 65 * scale, 40 * scale, 0, Math.PI, Math.PI * 2);
-        break;
-      case 'medium':
-        ctx.ellipse(x, y - 15 * scale, 70 * scale, 50 * scale, 0, Math.PI, Math.PI * 2);
-        break;
-      case 'long':
-        ctx.ellipse(x, y - 10 * scale, 75 * scale, 60 * scale, 0, Math.PI, Math.PI * 2);
-        break;
-    }
-    
-    ctx.fillStyle = this.getHairColor();
-    ctx.fill();
+
+  private startAnimation() {
+    const loop = () => {
+      this.animationTime += 0.016; // ~60fps
+      this.render();
+      this.animationFrame = requestAnimationFrame(loop);
+    };
+    loop();
   }
-  
-  private drawFacialFeatures(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
-    // Eyes
-    this.drawEyes(ctx, x, y, scale);
-    
-    // Nose
-    ctx.beginPath();
-    ctx.ellipse(x, y + 5 * scale, 3 * scale, 8 * scale, 0, 0, Math.PI * 2);
-    ctx.fillStyle = this.getSkinColor();
-    ctx.fill();
-    
-    // Mouth (expression-based)
-    this.drawMouth(ctx, x, y + 20 * scale, scale);
-    
-    // Beard if applicable
-    if (this.currentAppearance.facialDetails.beard !== 'none') {
-      this.drawBeard(ctx, x, y, scale);
-    }
-    
-    // Glasses if applicable
-    if (this.currentAppearance.facialDetails.glasses !== 'none') {
-      this.drawGlasses(ctx, x, y, scale);
+
+  stopAnimation() {
+    if (this.animationFrame) {
+      cancelAnimationFrame(this.animationFrame);
+      this.animationFrame = null;
     }
   }
-  
-  private drawEyes(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
+
+  private render() {
+    if (!this.ctx || !this.canvas) return;
+
+    const { width, height } = this.canvas;
+    this.ctx.clearRect(0, 0, width, height);
+
+    // Draw background
+    this.drawBackground();
+
+    // Draw avatar body
+    this.drawBody();
+
+    // Draw head
+    this.drawHead();
+
+    // Draw facial features
+    this.drawFace();
+
+    // Draw hair
+    this.drawHair();
+
+    // Draw accessories
+    this.drawAccessories();
+
+    // Apply animation effects
+    this.applyAnimationEffects();
+  }
+
+  private drawBackground() {
+    if (!this.ctx || !this.canvas) return;
+
+    const gradient = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+    
+    // Use brand colors if available
+    if (this.brandAlignment) {
+      gradient.addColorStop(0, this.brandAlignment.primaryColor + '40');
+      gradient.addColorStop(1, this.brandAlignment.secondaryColor + '40');
+    } else {
+      // Default gradient based on background setting
+      switch (this.appearance.background) {
+        case 'gradient-blue':
+          gradient.addColorStop(0, '#3498db40');
+          gradient.addColorStop(1, '#2c3e5040');
+          break;
+        case 'gradient-teal':
+          gradient.addColorStop(0, '#14b8a640');
+          gradient.addColorStop(1, '#0d9e8840');
+          break;
+        case 'gradient-purple':
+          gradient.addColorStop(0, '#9b59b640');
+          gradient.addColorStop(1, '#8e44ad40');
+          break;
+        default:
+          gradient.addColorStop(0, '#95a5a640');
+          gradient.addColorStop(1, '#7f8c8d40');
+      }
+    }
+
+    this.ctx.fillStyle = gradient;
+    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+  }
+
+  private drawBody() {
+    if (!this.ctx || !this.canvas) return;
+
+    const centerX = this.canvas.width / 2;
+    const bodyY = this.canvas.height * 0.6;
+
+    // Draw shoulders/torso
+    this.ctx.fillStyle = this.getOutfitColor();
+    this.ctx.beginPath();
+    this.ctx.ellipse(centerX, bodyY, 80, 60, 0, 0, Math.PI * 2);
+    this.ctx.fill();
+  }
+
+  private drawHead() {
+    if (!this.ctx || !this.canvas) return;
+
+    const centerX = this.canvas.width / 2;
+    const headY = this.canvas.height * 0.35;
+
+    // Add subtle animation based on state
+    let offsetY = 0;
+    if (this.currentAnimation === 'speaking') {
+      offsetY = Math.sin(this.animationTime * 8) * 2;
+    } else if (this.currentAnimation === 'listening') {
+      offsetY = Math.sin(this.animationTime * 2) * 1;
+    }
+
+    // Draw head
+    this.ctx.fillStyle = this.appearance.skinTone;
+    this.ctx.beginPath();
+    this.ctx.ellipse(centerX, headY + offsetY, 60, 70, 0, 0, Math.PI * 2);
+    this.ctx.fill();
+
+    // Draw neck
+    this.ctx.fillStyle = this.appearance.skinTone;
+    this.ctx.fillRect(centerX - 20, headY + 50 + offsetY, 40, 30);
+  }
+
+  private drawFace() {
+    if (!this.ctx || !this.canvas) return;
+
+    const centerX = this.canvas.width / 2;
+    const headY = this.canvas.height * 0.35;
+
+    // Draw eyes
+    const eyeY = headY - 10;
+    const eyeSpacing = 25;
+
     // Left eye
-    ctx.beginPath();
-    ctx.ellipse(x - 20 * scale, y - 10 * scale, 8 * scale, 6 * scale, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'white';
-    ctx.fill();
-    ctx.strokeStyle = 'black';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    
-    // Left pupil
-    ctx.beginPath();
-    ctx.arc(x - 20 * scale, y - 10 * scale, 3 * scale, 0, Math.PI * 2);
-    ctx.fillStyle = 'black';
-    ctx.fill();
-    
+    this.ctx.fillStyle = '#ffffff';
+    this.ctx.beginPath();
+    this.ctx.ellipse(centerX - eyeSpacing, eyeY, 12, 15, 0, 0, Math.PI * 2);
+    this.ctx.fill();
+
     // Right eye
-    ctx.beginPath();
-    ctx.ellipse(x + 20 * scale, y - 10 * scale, 8 * scale, 6 * scale, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'white';
-    ctx.fill();
-    ctx.strokeStyle = 'black';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    
-    // Right pupil
-    ctx.beginPath();
-    ctx.arc(x + 20 * scale, y - 10 * scale, 3 * scale, 0, Math.PI * 2);
-    ctx.fillStyle = 'black';
-    ctx.fill();
+    this.ctx.beginPath();
+    this.ctx.ellipse(centerX + eyeSpacing, eyeY, 12, 15, 0, 0, Math.PI * 2);
+    this.ctx.fill();
+
+    // Pupils
+    this.ctx.fillStyle = this.appearance.eyeColor;
+    this.ctx.beginPath();
+    this.ctx.arc(centerX - eyeSpacing, eyeY, 6, 0, Math.PI * 2);
+    this.ctx.fill();
+    this.ctx.beginPath();
+    this.ctx.arc(centerX + eyeSpacing, eyeY, 6, 0, Math.PI * 2);
+    this.ctx.fill();
+
+    // Draw mouth based on expression and animation
+    this.drawMouth(centerX, headY + 20);
+
+    // Draw nose
+    this.ctx.strokeStyle = this.appearance.skinTone;
+    this.ctx.lineWidth = 2;
+    this.ctx.beginPath();
+    this.ctx.moveTo(centerX, headY);
+    this.ctx.lineTo(centerX - 3, headY + 10);
+    this.ctx.stroke();
   }
-  
-  private drawMouth(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
-    ctx.beginPath();
+
+  private drawMouth(x: number, y: number) {
+    if (!this.ctx) return;
+
+    this.ctx.strokeStyle = '#8b4513';
+    this.ctx.lineWidth = 2;
+    this.ctx.beginPath();
+
+    if (this.currentAnimation === 'speaking') {
+      // Animated mouth for speaking
+      const openAmount = Math.abs(Math.sin(this.animationTime * 8)) * 10;
+      this.ctx.ellipse(x, y, 15, 5 + openAmount, 0, 0, Math.PI);
+    } else {
+      // Smile for other states
+      this.ctx.arc(x, y - 5, 15, 0.2, Math.PI - 0.2);
+    }
     
-    switch (this.currentAppearance.expressionStyle) {
-      case 'friendly':
-        // Smile
-        ctx.arc(x, y - 5 * scale, 15 * scale, 0.2, Math.PI - 0.2);
-        break;
-      case 'confident':
-        // Slight smile
-        ctx.arc(x, y - 2 * scale, 12 * scale, 0.3, Math.PI - 0.3);
+    this.ctx.stroke();
+  }
+
+  private drawHair() {
+    if (!this.ctx || !this.canvas) return;
+
+    const centerX = this.canvas.width / 2;
+    const headY = this.canvas.height * 0.35;
+
+    this.ctx.fillStyle = this.appearance.hairColor;
+
+    // Simple hair shape based on style
+    switch (this.appearance.hairStyle) {
+      case 'short':
+        this.ctx.beginPath();
+        this.ctx.ellipse(centerX, headY - 50, 65, 40, 0, 0, Math.PI * 2);
+        this.ctx.fill();
         break;
       case 'professional':
-        // Neutral
-        ctx.moveTo(x - 10 * scale, y);
-        ctx.lineTo(x + 10 * scale, y);
+        this.ctx.beginPath();
+        this.ctx.ellipse(centerX, headY - 55, 70, 45, 0, 0, Math.PI * 2);
+        this.ctx.fill();
         break;
-      case 'energetic':
-        // Wide smile
-        ctx.arc(x, y - 8 * scale, 18 * scale, 0.1, Math.PI - 0.1);
+      case 'modern':
+        this.ctx.beginPath();
+        this.ctx.ellipse(centerX, headY - 50, 68, 42, 0.1, 0, Math.PI * 2);
+        this.ctx.fill();
         break;
-      default:
-        // Neutral
-        ctx.moveTo(x - 8 * scale, y);
-        ctx.lineTo(x + 8 * scale, y);
-    }
-    
-    ctx.strokeStyle = '#8B4513';
-    ctx.lineWidth = 2 * scale;
-    ctx.stroke();
-  }
-  
-  private drawBeard(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
-    ctx.beginPath();
-    
-    switch (this.currentAppearance.facialDetails.beard) {
-      case 'light':
-        ctx.ellipse(x, y + 35 * scale, 25 * scale, 15 * scale, 0, 0, Math.PI);
-        break;
-      case 'full':
-        ctx.ellipse(x, y + 40 * scale, 35 * scale, 25 * scale, 0, 0, Math.PI);
-        break;
-      case 'goatee':
-        ctx.ellipse(x, y + 30 * scale, 15 * scale, 20 * scale, 0, 0, Math.PI);
+      case 'tech':
+        this.ctx.beginPath();
+        this.ctx.ellipse(centerX, headY - 48, 62, 38, 0, 0, Math.PI * 2);
+        this.ctx.fill();
         break;
     }
-    
-    ctx.fillStyle = this.getHairColor();
-    ctx.fill();
   }
-  
-  private drawGlasses(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
-    // Left lens
-    ctx.beginPath();
-    ctx.ellipse(x - 20 * scale, y - 10 * scale, 12 * scale, 10 * scale, 0, 0, Math.PI * 2);
-    ctx.strokeStyle = '#333';
-    ctx.lineWidth = 2 * scale;
-    ctx.stroke();
-    
-    // Right lens
-    ctx.beginPath();
-    ctx.ellipse(x + 20 * scale, y - 10 * scale, 12 * scale, 10 * scale, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    
-    // Bridge
-    ctx.beginPath();
-    ctx.moveTo(x - 8 * scale, y - 10 * scale);
-    ctx.lineTo(x + 8 * scale, y - 10 * scale);
-    ctx.stroke();
-  }
-  
-  private drawClothing(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
-    ctx.beginPath();
-    
-    switch (this.currentAppearance.clothingStyle) {
-      case 'business-suit':
-        // Suit jacket
-        ctx.rect(x - 50 * scale, y, 100 * scale, 80 * scale);
-        ctx.fillStyle = this.currentAppearance.clothingColor;
-        ctx.fill();
-        
-        // Tie
-        ctx.beginPath();
-        ctx.rect(x - 8 * scale, y, 16 * scale, 60 * scale);
-        ctx.fillStyle = this.brandAlignment.accentColor;
-        ctx.fill();
-        break;
-        
-      case 'blazer':
-        ctx.rect(x - 45 * scale, y, 90 * scale, 75 * scale);
-        ctx.fillStyle = this.currentAppearance.clothingColor;
-        ctx.fill();
-        break;
-        
-      case 'branded-tshirt':
-        ctx.rect(x - 40 * scale, y, 80 * scale, 70 * scale);
-        ctx.fillStyle = this.currentAppearance.clothingColor;
-        ctx.fill();
-        
-        // Brand logo placeholder
-        ctx.beginPath();
-        ctx.rect(x - 15 * scale, y + 20 * scale, 30 * scale, 20 * scale);
-        ctx.fillStyle = this.brandAlignment.primaryColor;
-        ctx.fill();
-        break;
-        
-      case 'uniform':
-        ctx.rect(x - 45 * scale, y, 90 * scale, 75 * scale);
-        ctx.fillStyle = this.currentAppearance.clothingColor;
-        ctx.fill();
-        
-        // Name tag
-        ctx.beginPath();
-        ctx.rect(x + 15 * scale, y + 15 * scale, 25 * scale, 10 * scale);
-        ctx.fillStyle = 'white';
-        ctx.fill();
-        ctx.strokeStyle = 'black';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        break;
-        
-      default:
-        ctx.rect(x - 40 * scale, y, 80 * scale, 70 * scale);
-        ctx.fillStyle = this.currentAppearance.clothingColor;
-        ctx.fill();
-    }
-  }
-  
-  private drawAccessories(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number): void {
-    this.currentAppearance.facialDetails.accessories.forEach(accessory => {
+
+  private drawAccessories() {
+    if (!this.ctx || !this.canvas) return;
+
+    const centerX = this.canvas.width / 2;
+    const headY = this.canvas.height * 0.35;
+
+    this.appearance.accessories.forEach(accessory => {
       switch (accessory) {
+        case 'glasses':
+          this.drawGlasses(centerX, headY - 10);
+          break;
         case 'earrings':
-          // Left earring
-          ctx.beginPath();
-          ctx.arc(x - 45 * scale, y, 3 * scale, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFD700';
-          ctx.fill();
-          
-          // Right earring
-          ctx.beginPath();
-          ctx.arc(x + 45 * scale, y, 3 * scale, 0, Math.PI * 2);
-          ctx.fillStyle = '#FFD700';
-          ctx.fill();
+          this.drawEarrings(centerX, headY + 10);
+          break;
+        case 'headset':
+          this.drawHeadset(centerX, headY);
           break;
       }
     });
   }
-  
-  private getSkinColor(): string {
-    switch (this.currentAppearance.skinTone) {
-      case 'light': return '#FDBCB4';
-      case 'medium': return '#E1A95F';
-      case 'dark': return '#8D5524';
-      case 'custom': return this.currentAppearance.customSkinColor || '#FDBCB4';
-      default: return '#FDBCB4';
-    }
+
+  private drawGlasses(x: number, y: number) {
+    if (!this.ctx) return;
+
+    this.ctx.strokeStyle = '#333333';
+    this.ctx.lineWidth = 2;
+
+    // Left lens
+    this.ctx.beginPath();
+    this.ctx.arc(x - 25, y, 15, 0, Math.PI * 2);
+    this.ctx.stroke();
+
+    // Right lens
+    this.ctx.beginPath();
+    this.ctx.arc(x + 25, y, 15, 0, Math.PI * 2);
+    this.ctx.stroke();
+
+    // Bridge
+    this.ctx.beginPath();
+    this.ctx.moveTo(x - 10, y);
+    this.ctx.lineTo(x + 10, y);
+    this.ctx.stroke();
   }
-  
-  private getHairColor(): string {
-    switch (this.currentAppearance.hairColor) {
-      case 'blonde': return '#FAD5A5';
-      case 'brown': return '#8B4513';
-      case 'black': return '#2F1B14';
-      case 'red': return '#A0522D';
-      case 'gray': return '#808080';
-      case 'custom': return this.currentAppearance.customHairColor || '#8B4513';
-      default: return '#8B4513';
-    }
+
+  private drawEarrings(x: number, y: number) {
+    if (!this.ctx) return;
+
+    this.ctx.fillStyle = '#ffd700';
+
+    // Left earring
+    this.ctx.beginPath();
+    this.ctx.arc(x - 60, y, 4, 0, Math.PI * 2);
+    this.ctx.fill();
+
+    // Right earring
+    this.ctx.beginPath();
+    this.ctx.arc(x + 60, y, 4, 0, Math.PI * 2);
+    this.ctx.fill();
   }
-  
-  // Animation methods
-  animate(animationType: 'speaking' | 'listening' | 'thinking' | 'idle'): void {
-    // Cancel previous animation
-    if (this.animationFrame) {
-      cancelAnimationFrame(this.animationFrame);
-    }
-    
-    // Start new animation
-    this.startAnimation(animationType);
+
+  private drawHeadset(x: number, y: number) {
+    if (!this.ctx) return;
+
+    this.ctx.strokeStyle = '#333333';
+    this.ctx.lineWidth = 3;
+
+    // Headband
+    this.ctx.beginPath();
+    this.ctx.arc(x, y - 50, 70, 0.3, Math.PI - 0.3);
+    this.ctx.stroke();
+
+    // Left earpiece
+    this.ctx.fillStyle = '#444444';
+    this.ctx.fillRect(x - 75, y - 5, 15, 20);
+
+    // Right earpiece
+    this.ctx.fillRect(x + 60, y - 5, 15, 20);
   }
-  
-  private startAnimation(type: string): void {
-    if (typeof window === 'undefined') return;
-    
-    let frame = 0;
-    
-    const animateFrame = () => {
-      frame++;
+
+  private applyAnimationEffects() {
+    if (!this.ctx || !this.canvas) return;
+
+    // Add glow effect when speaking
+    if (this.currentAnimation === 'speaking') {
+      const centerX = this.canvas.width / 2;
+      const headY = this.canvas.height * 0.35;
       
-      // Apply animation effects based on type
-      switch (type) {
-        case 'speaking':
-          this.applySpeakingAnimation(frame);
-          break;
-        case 'listening':
-          this.applyListeningAnimation(frame);
-          break;
-        case 'thinking':
-          this.applyThinkingAnimation(frame);
-          break;
-        default:
-          this.applyIdleAnimation(frame);
-      }
+      const gradient = this.ctx.createRadialGradient(
+        centerX, headY, 50,
+        centerX, headY, 120
+      );
       
-      this.renderAvatar();
-      this.animationFrame = requestAnimationFrame(animateFrame);
-    };
-    
-    animateFrame();
-  }
-  
-  private applySpeakingAnimation(frame: number): void {
-    // Mouth movement animation would be applied here
-    // This is a simplified version
-  }
-  
-  private applyListeningAnimation(frame: number): void {
-    // Attentive pose animation
-  }
-  
-  private applyThinkingAnimation(frame: number): void {
-    // Contemplative animation
-  }
-  
-  private applyIdleAnimation(frame: number): void {
-    // Subtle breathing animation
-  }
-  
-  private updateAvatarDisplay(): void {
-    if (this.canvasContext) {
-      this.renderAvatar();
+      const alpha = Math.abs(Math.sin(this.animationTime * 4)) * 0.3;
+      gradient.addColorStop(0, `rgba(20, 184, 166, ${alpha})`);
+      gradient.addColorStop(1, 'rgba(20, 184, 166, 0)');
+      
+      this.ctx.fillStyle = gradient;
+      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     }
   }
-  
-  // Gesture methods
-  performGesture(gesture: 'greeting' | 'pointing' | 'explaining' | 'agreeing' | 'disagreeing'): void {
-    // Implement gesture animations
-    console.log(`Performing gesture: ${gesture}`);
-  }
-  
-  // Emotion methods
-  showEmotion(emotion: 'happy' | 'concerned' | 'excited' | 'focused' | 'empathetic'): void {
-    // Implement emotional expressions
-    console.log(`Showing emotion: ${emotion}`);
-  }
-  
-  // Getters
-  getCurrentAppearance(): AvatarAppearance {
-    return this.currentAppearance;
-  }
-  
-  getBrandAlignment(): BrandAlignment {
-    return this.brandAlignment;
-  }
-  
-  getAvailableProfiles(): string[] {
-    return Object.keys(AVATAR_PROFILES);
-  }
-  
-  // Stop animations
-  stopAnimation(): void {
-    if (typeof window !== 'undefined' && this.animationFrame) {
-      cancelAnimationFrame(this.animationFrame);
-      this.animationFrame = null;
+
+  private getOutfitColor(): string {
+    switch (this.appearance.outfit) {
+      case 'business-casual':
+        return '#4a90e2';
+      case 'formal':
+        return '#2c3e50';
+      case 'creative':
+        return '#9b59b6';
+      case 'tech-casual':
+        return '#16a085';
+      default:
+        return '#7f8c8d';
     }
   }
 }

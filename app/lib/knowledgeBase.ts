@@ -6,7 +6,7 @@ export interface KnowledgeDocument {
   name: string;
   content: string;
   uploadedAt: Date;
-  type: 'text' | 'pdf' | 'json';
+  type: 'text' | 'pdf' | 'json' | 'docx';
 }
 
 class KnowledgeBaseManager {
@@ -49,7 +49,7 @@ class KnowledgeBaseManager {
   }
 
   // Add a document to the knowledge base
-  addDocument(name: string, content: string, type: 'text' | 'pdf' | 'json' = 'text'): string {
+  addDocument(name: string, content: string, type: 'text' | 'pdf' | 'json' | 'docx' = 'text'): string {
     const doc: KnowledgeDocument = {
       id: Date.now().toString(),
       name,
@@ -170,12 +170,28 @@ class KnowledgeBaseManager {
     });
   }
 
+  // Parse DOCX file
+  async parseDOCXFile(file: File): Promise<string> {
+    return new Promise(async (resolve, reject) => {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        // Dynamic import to avoid SSR issues
+        const mammoth = await import('mammoth');
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        resolve(result.value);
+      } catch (error) {
+        console.error('Error parsing DOCX:', error);
+        reject(new Error('Failed to parse DOCX file. Please ensure it\'s a valid Word document.'));
+      }
+    });
+  }
+
   // Upload and process file
   async uploadFile(file: File): Promise<string> {
     console.log('📤 Uploading file:', file.name, 'Type:', file.type);
 
     let content = '';
-    let type: 'text' | 'pdf' | 'json' = 'text';
+    let type: 'text' | 'pdf' | 'json' | 'docx' = 'text';
 
     if (file.type === 'application/pdf') {
       content = await this.parsePDFFile(file);
@@ -183,6 +199,12 @@ class KnowledgeBaseManager {
     } else if (file.type === 'application/json') {
       content = await this.parseTextFile(file);
       type = 'json';
+    } else if (
+      file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+      file.name.endsWith('.docx')
+    ) {
+      content = await this.parseDOCXFile(file);
+      type = 'docx';
     } else {
       // Text files
       content = await this.parseTextFile(file);

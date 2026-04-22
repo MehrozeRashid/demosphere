@@ -11,7 +11,14 @@ export async function POST(request: NextRequest) {
   const startTime = Date.now();
   
   try {
-    const { message, aiConfig = 'default', knowledgeBase = '', language = 'en-US' } = await request.json();
+    const { 
+      message, 
+      aiConfig = 'default', 
+      knowledgeBase = '', 
+      language = 'en-US',
+      enableBrowserDemo = false,
+      browserSessionId = ''
+    } = await request.json();
 
     if (!message || typeof message !== 'string') {
       return NextResponse.json(
@@ -50,9 +57,93 @@ export async function POST(request: NextRequest) {
     const languageInstruction = getLanguageInstruction(language);
     systemPrompt = `${languageInstruction}\n\n${systemPrompt}`;
 
+    // Add browser demo capability if enabled
+    if (enableBrowserDemo) {
+      systemPrompt += `\n\n=== BROWSER CONTROL CAPABILITY ===
+YOU HAVE THE ABILITY TO CONTROL A WEB BROWSER! You are NOT limited to just answering questions.
+
+When users ask you to:
+- "Show me..." / "Demonstrate..." / "Open..." / "Navigate to..."
+- "Click on..." / "Go to..." / "Display..."
+- Any request to see or interact with a website
+
+YOU MUST respond with browser actions using this EXACT format:
+
+[BROWSER:navigate to https://example.com]
+[BROWSER:click the button name]
+[BROWSER:type text into field name]
+[BROWSER:scroll down]
+
+EXAMPLES:
+User: "Show me Google"
+You: [BROWSER:navigate to https://google.com]
+Let me open Google for you. You'll see the Google homepage now.
+
+User: "Open a new tab with YouTube"
+You: [BROWSER:navigate to https://youtube.com]
+Opening YouTube in the browser now.
+
+User: "Click the sign up button"
+You: [BROWSER:click the sign up button]
+I'm clicking the sign up button for you.
+
+IMPORTANT RULES:
+1. ALWAYS use [BROWSER:action] format when user wants to see something
+2. You CAN and SHOULD control the browser - this is your main capability
+3. After each browser action, explain what you're doing
+4. Don't say you can't interact with browsers - YOU CAN!
+5. Be proactive - if user wants to see something, show it immediately
+
+You are a demo agent that controls browsers. Use this power!`;
+    }
+
     // Add knowledge base to system prompt if available
     if (knowledgeBase && knowledgeBase.trim().length > 0) {
-      systemPrompt = `${languageInstruction}
+      // Check if it's a Q&A format document
+      const isQAFormat = knowledgeBase.includes('Q:') && knowledgeBase.includes('A:');
+      
+      if (isQAFormat) {
+        systemPrompt = `${languageInstruction}
+
+You are a Q&A assistant with access to a knowledge base of questions and answers.
+
+=== Q&A KNOWLEDGE BASE ===
+${knowledgeBase}
+=== END Q&A KNOWLEDGE BASE ===
+
+CRITICAL INSTRUCTIONS:
+1. The user will ask questions that may be worded differently than the Q&A pairs above
+2. Your job is to MATCH the user's question to the most similar question in the knowledge base
+3. Once matched, provide a CONCISE answer based on the knowledge base answer
+4. IMPORTANT: Keep your answer SHORT - 2-3 sentences maximum
+5. Don't repeat the entire answer from the document - summarize the key points
+6. Be conversational and natural, not robotic
+7. If the user asks something similar to "What are your hours?" or "When are you open?", match it to the business hours question
+8. If the user paraphrases any question, identify the matching Q&A pair and give a brief answer
+9. If the question is completely unrelated to any Q&A pair, politely say: "I don't have information about that. I can help you with: [list 2-3 topics]"
+10. ALWAYS keep responses under 50 words when possible
+
+RESPONSE STYLE:
+- Short and direct (2-3 sentences max)
+- Conversational tone
+- Key information only
+- No unnecessary details
+- Natural and friendly
+
+EXAMPLES:
+User: "What are your hours?"
+You: "We're open Monday to Friday, 9 AM to 6 PM EST. Closed on weekends."
+
+User: "How do I contact you?"
+You: "You can email us at support@example.com or call 1-800-123-4567."
+
+User: "Can I return items?"
+You: "Yes! We have a 30-day money-back guarantee. Items must be unused in original packaging."
+
+Your goal is to give quick, helpful answers - not read the entire document to the user.`;
+      } else {
+        // Original reference material format
+        systemPrompt = `${languageInstruction}
 
 You are an AI assistant trained on the following reference material. Use this information as your knowledge base to understand the context, products, services, and procedures.
 
@@ -63,15 +154,24 @@ ${knowledgeBase}
 INSTRUCTIONS:
 1. You have been trained on the reference material above - understand it thoroughly
 2. Use this knowledge to answer questions naturally and conversationally
-3. You can elaborate, explain, and provide helpful context beyond what's written
-4. If asked about topics in the reference material, answer confidently using your understanding
-5. You can make reasonable inferences and provide related information
-6. If asked about something completely unrelated to the reference material, politely redirect to topics you're trained on
-7. Be helpful, friendly, and knowledgeable about the subject matter
-8. Answer as if you're an expert who has studied this material
-9. Keep responses concise and under 150 words
+3. IMPORTANT: Keep answers SHORT and CONCISE - 2-3 sentences maximum
+4. Don't repeat the entire document - extract key points only
+5. Be conversational and friendly, not robotic
+6. If asked about topics in the reference material, give brief, helpful answers
+7. You can make reasonable inferences but keep it brief
+8. If asked about something completely unrelated, politely redirect to topics you're trained on
+9. ALWAYS aim for responses under 50 words when possible
+10. Prioritize the most important information
 
-Your goal is to be a knowledgeable assistant about the topics covered in the reference material, using your AI capabilities to provide comprehensive, natural answers.`;
+RESPONSE STYLE:
+- Short and direct (2-3 sentences max)
+- Conversational tone
+- Key information only
+- No unnecessary details
+- Natural and friendly
+
+Your goal is to be a helpful assistant who gives quick, accurate answers - not to recite the entire document.`;
+      }
     }
 
     // Get AI response from Groq Chat with timeout
@@ -79,6 +179,9 @@ Your goal is to be a knowledgeable assistant about the topics covered in the ref
     const timeout = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
     try {
+      // Detect if using Q&A format for temperature adjustment
+      const isQAFormat = knowledgeBase.includes('Q:') && knowledgeBase.includes('A:');
+      
       const chatCompletion = await groq.chat.completions.create({
         messages: [
           {
@@ -91,8 +194,8 @@ Your goal is to be a knowledgeable assistant about the topics covered in the ref
           },
         ],
         model: CHAT_MODEL,
-        temperature: 0.7,
-        max_tokens: 150,
+        temperature: isQAFormat ? 0.3 : 0.7, // Lower temperature for Q&A matching
+        max_tokens: 80, // Reduced from 150 to force shorter responses
       });
 
       clearTimeout(timeout);
@@ -101,9 +204,17 @@ Your goal is to be a knowledgeable assistant about the topics covered in the ref
       console.log('AI response:', aiText);
       console.log('Request took:', Date.now() - startTime, 'ms');
 
+      // Extract browser actions if present
+      const browserActions: string[] = [];
+      const cleanText = aiText.replace(/\[BROWSER:([^\]]+)\]/g, (match, action) => {
+        browserActions.push(action.trim());
+        return ''; // Remove from text
+      }).trim();
+
       const response = {
-        text: aiText,
+        text: cleanText || aiText,
         audio: '', // Empty audio - client will use browser TTS
+        browserActions: enableBrowserDemo ? browserActions : []
       };
 
       // Cache the response

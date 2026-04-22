@@ -71,13 +71,21 @@ export default function useSpeechRecognition({
         }
       }
 
+      // Log interim results for debugging
+      if (interimTranscript) {
+        console.log('🎙️ Interim transcript:', interimTranscript);
+      }
+
       // Only process final results
       if (finalTranscript) {
         finalTranscriptRef.current += finalTranscript;
         console.log('✅ Final transcript:', finalTranscriptRef.current.trim());
         
         // Call onResult with the accumulated transcript
-        onResult(finalTranscriptRef.current.trim());
+        const trimmedTranscript = finalTranscriptRef.current.trim();
+        if (trimmedTranscript) {
+          onResult(trimmedTranscript);
+        }
         finalTranscriptRef.current = '';
       }
     };
@@ -88,20 +96,43 @@ export default function useSpeechRecognition({
       // Handle different error types
       if (event.error === 'not-allowed') {
         console.error('Microphone permission denied');
+        setIsListening(false);
         onError?.(event.error);
       } else if (event.error === 'no-speech') {
-        console.log('No speech detected, continuing...');
-        // Don't call onError for no-speech as it's normal
+        console.log('No speech detected, will auto-restart...');
+        // Don't call onError for no-speech as it's normal, will auto-restart via onend
       } else if (event.error === 'aborted') {
         console.log('Speech recognition aborted');
-      } else {
+        // Don't set isListening to false, let onend handle it
+      } else if (event.error === 'audio-capture') {
+        console.error('Audio capture error');
+        setIsListening(false);
         onError?.(event.error);
+      } else {
+        console.log('Other error, will attempt to continue:', event.error);
+        // Don't stop for other errors, let it auto-restart
       }
     };
 
     recognition.onend = () => {
-      console.log('🎤 Speech recognition ended');
+      console.log('🎤 Speech recognition ended, isListening:', isListening);
       setIsListening(false);
+      
+      // Auto-restart if it was supposed to be listening (continuous mode)
+      if (continuous && recognitionRef.current) {
+        console.log('🔄 Auto-restarting speech recognition...');
+        setTimeout(() => {
+          try {
+            if (recognitionRef.current) {
+              finalTranscriptRef.current = '';
+              recognitionRef.current.start();
+              console.log('✅ Speech recognition auto-restarted');
+            }
+          } catch (error) {
+            console.log('⚠️ Could not auto-restart:', error);
+          }
+        }, 100);
+      }
     };
 
     recognitionRef.current = recognition;
@@ -119,6 +150,8 @@ export default function useSpeechRecognition({
       console.log('⚠️ Recognition not initialized');
       return;
     }
+
+    console.log('🎤 startListening called, current isListening:', isListening);
 
     // Force stop if already listening
     if (isListening) {
@@ -144,7 +177,7 @@ export default function useSpeechRecognition({
     try {
       finalTranscriptRef.current = '';
       recognitionRef.current.start();
-      console.log('🎤 Starting speech recognition...');
+      console.log('🎤 Starting speech recognition... Please speak now!');
     } catch (error: any) {
       console.error('❌ Error starting recognition:', error);
       // If recognition is already running, stop and restart
@@ -159,7 +192,7 @@ export default function useSpeechRecognition({
           try {
             finalTranscriptRef.current = '';
             recognitionRef.current.start();
-            console.log('🎤 Recognition restarted successfully');
+            console.log('🎤 Recognition restarted successfully. Please speak now!');
           } catch (retryError) {
             console.error('❌ Retry error:', retryError);
           }

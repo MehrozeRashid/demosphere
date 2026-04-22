@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { BookOpen, Upload, X, ChevronDown, ChevronUp } from 'lucide-react';
 import { getKnowledgeBase, KnowledgeDocument } from '../lib/knowledgeBase';
 
 interface KnowledgeBaseManagerProps {
@@ -71,8 +72,8 @@ export default function KnowledgeBaseManager({ onUpdate }: KnowledgeBaseManagerP
         className="w-full glass p-4 rounded-xl flex items-center justify-between hover:bg-white/20 cursor-pointer transition-colors"
       >
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-teal-500 rounded-full flex items-center justify-center">
-            <span className="text-xl">📚</span>
+          <div className="p-2 rounded-lg bg-accent/20">
+            <BookOpen className="w-6 h-6 text-accent" />
           </div>
           <div className="text-left">
             <div className="font-semibold">Knowledge Base</div>
@@ -81,9 +82,7 @@ export default function KnowledgeBaseManager({ onUpdate }: KnowledgeBaseManagerP
             </div>
           </div>
         </div>
-        <span className="text-white/60">
-          {isOpen ? '▲' : '▼'}
-        </span>
+        {isOpen ? <ChevronUp className="w-5 h-5 text-white/60" /> : <ChevronDown className="w-5 h-5 text-white/60" />}
       </button>
 
       {/* Management Panel */}
@@ -98,20 +97,26 @@ export default function KnowledgeBaseManager({ onUpdate }: KnowledgeBaseManagerP
           >
             {/* Upload Section */}
             <div className="mb-4">
-              <label className="block text-sm font-medium mb-2">Upload Documents</label>
+              <label className="block text-sm font-medium mb-2 flex items-center gap-2">
+                <Upload className="w-4 h-4" />
+                Upload Documents
+              </label>
               <input
                 type="file"
-                accept=".txt,.pdf,.json,.md"
+                accept=".txt,.pdf,.json,.md,.docx,.doc"
                 multiple
                 onChange={handleFileUpload}
                 disabled={isUploading}
-                className="w-full text-sm text-white/70 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-500 file:text-white hover:file:bg-purple-600 file:cursor-pointer cursor-pointer"
+                className="w-full text-sm text-white/70 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-neural-purple file:text-white hover:file:bg-neural-purple/80 file:cursor-pointer cursor-pointer file:transition-all file:duration-300"
               />
               <p className="text-xs text-white/50 mt-2">
-                Supported: .txt, .pdf, .json, .md
+                Supported: .txt, .pdf, .json, .md, .docx
               </p>
               {isUploading && (
-                <p className="text-xs text-blue-400 mt-2">Uploading...</p>
+                <p className="text-xs text-accent mt-2 flex items-center gap-2">
+                  <Upload className="w-3 h-3 animate-pulse" />
+                  Uploading...
+                </p>
               )}
               {uploadError && (
                 <p className="text-xs text-red-400 mt-2">{uploadError}</p>
@@ -145,21 +150,29 @@ export default function KnowledgeBaseManager({ onUpdate }: KnowledgeBaseManagerP
                       onClick={() => handleRemoveDocument(doc.id)}
                       className="ml-2 text-red-400 hover:text-red-300 transition-colors"
                     >
-                      ✕
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="text-center py-8 text-white/50 text-sm">
-                No documents uploaded yet
+                <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                <p>No documents uploaded yet</p>
               </div>
             )}
 
             {/* Info */}
             <div className="mt-4 pt-4 border-t border-white/20">
-              <p className="text-xs text-white/50">
-                Upload reference documents to train the AI. The AI will learn from these documents and use its intelligence to answer questions naturally and comprehensively.
+              <p className="text-xs text-white/50 mb-2">
+                <strong>Supported Formats:</strong>
+              </p>
+              <ul className="text-xs text-white/50 space-y-1 list-disc list-inside">
+                <li><strong>Q&A Format:</strong> Use "Q:" and "A:" for exact question-answer matching</li>
+                <li><strong>Reference Material:</strong> General documents for AI training</li>
+              </ul>
+              <p className="text-xs text-white/50 mt-2">
+                The AI will match paraphrased questions to the correct answers from your Q&A documents.
               </p>
             </div>
           </motion.div>

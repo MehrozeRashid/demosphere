@@ -1,20 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Avatar from './components/Avatar';
-import ChatPanel from './components/ChatPanel';
-import AIConfigSelector from './components/AIConfigSelector';
-import ModeSelector, { ConversationMode } from './components/ModeSelector';
-import VoiceProfileSelector from './components/VoiceProfileSelector';
-import KnowledgeBaseManager from './components/KnowledgeBaseManager';
-import LanguageSelector from './components/LanguageSelector';
+import { useState, useEffect, useRef } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import LandingSection from './components/LandingSection';
+import ActiveSession from './components/ActiveSession';
+import ConfigPanel from './components/ConfigPanel';
+import { ConversationMode } from './components/ModeSelector';
 import useSpeechRecognition from './hooks/useSpeechRecognition';
 import { getSessionManager } from './lib/sessionManager';
 import { VoiceEngine } from './lib/voiceEngine';
 import { getKnowledgeBase } from './lib/knowledgeBase';
 import { sendChatMessage } from './lib/apiClient';
 import { getLanguageConfig } from './lib/languageConfig';
+import { AvatarAppearance, AVATAR_PROFILES } from './lib/avatarEngine';
+import { getBrowserAutomation } from './lib/browserAutomation';
 
 export type Message = {
   role: 'user' | 'assistant';
@@ -36,6 +37,23 @@ export default function Home() {
   const [voiceEngine, setVoiceEngine] = useState<VoiceEngine | null>(null);
   const [knowledgeBaseContent, setKnowledgeBaseContent] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState('en-US');
+  const [avatarAppearance, setAvatarAppearance] = useState<AvatarAppearance>(
+    AVATAR_PROFILES.friendlySupport
+  );
+  const [customAvatarImage, setCustomAvatarImage] = useState<string>('');
+  const [enableBrowserDemo, setEnableBrowserDemo] = useState(false);
+  const [showBrowserDemo, setShowBrowserDemo] = useState(false);
+  const [sessionId, setSessionId] = useState<string>('');
+  const [showConfigPanel, setShowConfigPanel] = useState(false);
+  
+  // Use ref to track active state for callbacks
+  const isActiveRef = useRef(false);
+  
+  // Sync ref with state
+  useEffect(() => {
+    isActiveRef.current = isActive;
+    console.log('🔄 isActive changed to:', isActive);
+  }, [isActive]);
 
   // Initialize voice engine on client side only
   useEffect(() => {
@@ -47,6 +65,12 @@ export default function Home() {
       
       // Load knowledge base
       updateKnowledgeBase();
+      
+      // Load custom avatar image from localStorage
+      const savedImage = localStorage.getItem('custom_avatar_image');
+      if (savedImage) {
+        setCustomAvatarImage(savedImage);
+      }
     }
   }, []);
 
@@ -66,6 +90,31 @@ export default function Home() {
     console.log('📚 Knowledge base updated, optimized length:', content.length);
   };
 
+  // Execute browser action
+  const executeBrowserAction = async (actionText: string) => {
+    console.log('🎬 Executing browser action:', actionText);
+    
+    try {
+      const browserAutomation = getBrowserAutomation();
+      
+      // Create session if not exists
+      if (!sessionId) {
+        const newSessionId = browserAutomation.createSession('https://example.com');
+        setSessionId(newSessionId);
+      }
+      
+      // Parse and execute action
+      const actions = browserAutomation.parseInstructions(actionText, '');
+      
+      for (const action of actions) {
+        await browserAutomation.executeAction(sessionId || '', action);
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+    } catch (error) {
+      console.error('❌ Browser action failed:', error);
+    }
+  };
+
   // Handle voice profile changes
   const handleVoiceProfileChange = (profileName: string) => {
     setVoiceProfile(profileName);
@@ -82,6 +131,41 @@ export default function Home() {
     lang: selectedLanguage // Use selected language for speech recognition
   });
 
+  // Keep speech recognition active during demo
+  useEffect(() => {
+    if (isActive && status === 'listening' && !isListening) {
+      console.log('🔄 Status is listening but recognition not active, restarting...');
+      const timer = setTimeout(() => {
+        if (isActive && status === 'listening' && !isListening) {
+          startListening();
+        }
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [isActive, status, isListening, startListening]);
+
+  // Handle interruption when user starts speaking while AI is speaking
+  useEffect(() => {
+    if (isListening && status === 'speaking') {
+      console.log('🛑 User interrupted AI - stopping speech');
+      
+      // Stop current audio immediately
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        setCurrentAudio(null);
+      }
+      
+      // Cancel speech synthesis immediately
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+      
+      // Update status to listening
+      setStatus('listening');
+    }
+  }, [isListening, status, currentAudio]);
+
   // Cleanup effect when demo becomes inactive
   useEffect(() => {
     if (!isActive) {
@@ -94,7 +178,7 @@ export default function Home() {
       }
       speechSynthesis.cancel();
     }
-  }, [isActive]);
+  }, [isActive, currentAudio, stopListening]);
 
   // Cleanup on component unmount
   useEffect(() => {
@@ -109,7 +193,7 @@ export default function Home() {
   }, []);
 
   async function handleSpeechResult(transcript: string) {
-    if (!transcript.trim() || !isActive) return;
+    if (!transcript.trim() || !isActiveRef.current) return;
 
     console.log('🎤 User said:', transcript);
     
@@ -133,7 +217,8 @@ export default function Home() {
         transcript, 
         aiConfig, 
         knowledgeBaseContent,
-        selectedLanguage // Pass selected language
+        selectedLanguage, // Pass selected language
+        enableBrowserDemo // Pass browser demo flag
       );
       
       console.log('📨 API Response:', { text: data.text, hasAudio: !!data.audio });
@@ -145,6 +230,17 @@ export default function Home() {
         timestamp: new Date()
       };
       setMessages(prev => [...prev, aiMessage]);
+
+      // Execute browser actions if present
+      if (data.browserActions && data.browserActions.length > 0) {
+        console.log('🌐 Browser actions detected:', data.browserActions);
+        setShowBrowserDemo(true);
+        
+        // Execute each browser action
+        for (const action of data.browserActions) {
+          await executeBrowserAction(action);
+        }
+      }
 
       // Play audio - use browser TTS if no audio returned
       if (data.audio && data.audio.length > 0) {
@@ -193,36 +289,69 @@ export default function Home() {
         setCurrentAudio(audio);
 
         audio.onended = () => {
-          console.log('Audio playback ended');
+          console.log('✅ Audio playback ended, isActive:', isActiveRef.current);
           setCurrentAudio(null);
+          
+          // Check if demo is still active
+          if (!isActiveRef.current) {
+            console.log('⚠️ Demo not active, not restarting');
+            resolve();
+            return;
+          }
+          
           // Add a small delay before restarting listening
           setTimeout(() => {
-            console.log('🎤 Attempting to restart speech recognition... isActive:', isActive);
-            setStatus('listening');
-            startListening();
+            console.log('🎤 Attempting to restart speech recognition... isActive:', isActiveRef.current);
+            if (isActiveRef.current) {
+              setStatus('listening');
+              startListening();
+              console.log('✅ Speech recognition restart initiated');
+            }
           }, 500);
           resolve();
         };
 
         audio.onerror = () => {
-          console.error('Audio playback error');
+          console.error('❌ Audio playback error');
           setCurrentAudio(null);
+          
+          // Check if demo is still active
+          if (!isActiveRef.current) {
+            console.log('⚠️ Demo not active, not restarting');
+            resolve();
+            return;
+          }
+          
           setTimeout(() => {
-            console.log('🎤 Attempting to restart after audio error... isActive:', isActive);
-            setStatus('listening');
-            startListening();
+            console.log('🎤 Attempting to restart after audio error... isActive:', isActiveRef.current);
+            if (isActiveRef.current) {
+              setStatus('listening');
+              startListening();
+              console.log('✅ Speech recognition restart after error initiated');
+            }
           }, 500);
           resolve();
         };
 
         audio.play();
       } catch (error) {
-        console.error('Error playing audio:', error);
+        console.error('❌ Error playing audio:', error);
         setCurrentAudio(null);
+        
+        // Check if demo is still active
+        if (!isActiveRef.current) {
+          console.log('⚠️ Demo not active, not restarting');
+          resolve();
+          return;
+        }
+        
         setTimeout(() => {
-          console.log('🎤 Attempting to restart after catch error... isActive:', isActive);
-          setStatus('listening');
-          startListening();
+          console.log('🎤 Attempting to restart after catch error... isActive:', isActiveRef.current);
+          if (isActiveRef.current) {
+            setStatus('listening');
+            startListening();
+            console.log('✅ Speech recognition restart after catch initiated');
+          }
         }, 500);
         resolve();
       }
@@ -246,6 +375,25 @@ export default function Home() {
 
     try {
       let hasCompleted = false;
+      let timeoutId: NodeJS.Timeout;
+      
+      // Fallback timeout - force restart if speech doesn't end in reasonable time
+      const estimatedDuration = (text.length / 15) * 1000; // ~15 chars per second
+      const maxDuration = Math.max(estimatedDuration * 2, 10000); // At least 10 seconds
+      
+      timeoutId = setTimeout(() => {
+        if (!hasCompleted) {
+          console.warn('⚠️ Speech timeout reached, forcing restart');
+          hasCompleted = true;
+          speechSynthesis.cancel();
+          
+          if (isActiveRef.current) {
+            setStatus('listening');
+            startListening();
+            console.log('✅ Forced speech recognition restart after timeout');
+          }
+        }
+      }, maxDuration);
       
       await voiceEngine.speak(text, {
         interrupt: true,
@@ -253,24 +401,51 @@ export default function Home() {
           console.log('✅ Voice engine started speaking');
         },
         onEnd: () => {
-          if (hasCompleted) return; // Prevent double execution
+          clearTimeout(timeoutId);
+          if (hasCompleted) {
+            console.log('⚠️ onEnd already called, skipping');
+            return;
+          }
           hasCompleted = true;
-          console.log('✅ Voice engine finished speaking');
+          console.log('✅ Voice engine finished speaking, isActive:', isActiveRef.current);
+          
+          // Check if demo is still active before restarting
+          if (!isActiveRef.current) {
+            console.log('⚠️ Demo not active, not restarting speech recognition');
+            return;
+          }
+          
           setTimeout(() => {
-            console.log('🎤 Restarting speech recognition...');
-            setStatus('listening');
-            startListening();
+            console.log('🎤 Restarting speech recognition... isActive:', isActiveRef.current);
+            if (isActiveRef.current) {
+              setStatus('listening');
+              startListening();
+              console.log('✅ Speech recognition restart initiated');
+            }
           }, 500);
         },
         onError: (error) => {
-          if (hasCompleted) return; // Prevent double execution
+          clearTimeout(timeoutId);
+          if (hasCompleted) {
+            console.log('⚠️ onError already handled, skipping');
+            return;
+          }
           hasCompleted = true;
           console.error('❌ Voice engine error:', error);
-          // Don't call fallback here, just restart listening
+          
+          // Check if demo is still active
+          if (!isActiveRef.current) {
+            console.log('⚠️ Demo not active, not restarting');
+            return;
+          }
+          
           setTimeout(() => {
-            console.log('🎤 Restarting after voice error...');
-            setStatus('listening');
-            startListening();
+            console.log('🎤 Restarting after voice error... isActive:', isActiveRef.current);
+            if (isActiveRef.current) {
+              setStatus('listening');
+              startListening();
+              console.log('✅ Speech recognition restart after error initiated');
+            }
           }, 500);
         }
       });
@@ -286,6 +461,28 @@ export default function Home() {
     return new Promise<void>((resolve) => {
       console.log('🔄 Using basic browser TTS');
       
+      let hasEnded = false;
+      let timeoutId: NodeJS.Timeout;
+      
+      // Fallback timeout
+      const estimatedDuration = (text.length / 15) * 1000;
+      const maxDuration = Math.max(estimatedDuration * 2, 10000);
+      
+      timeoutId = setTimeout(() => {
+        if (!hasEnded) {
+          console.warn('⚠️ Basic TTS timeout reached, forcing restart');
+          hasEnded = true;
+          speechSynthesis.cancel();
+          
+          if (isActiveRef.current) {
+            setStatus('listening');
+            startListening();
+            console.log('✅ Forced restart after basic TTS timeout');
+          }
+          resolve();
+        }
+      }, maxDuration);
+      
       // Cancel any existing speech
       speechSynthesis.cancel();
       
@@ -296,7 +493,7 @@ export default function Home() {
       
       // Try to find a voice for the selected language
       const voices = speechSynthesis.getVoices();
-      const languagePrefix = selectedLanguage.split('-')[0]; // e.g., 'ar' from 'ar-SA'
+      const languagePrefix = selectedLanguage.split('-')[0];
       const matchingVoice = voices.find(voice => 
         voice.lang.toLowerCase().startsWith(languagePrefix.toLowerCase())
       );
@@ -315,21 +512,53 @@ export default function Home() {
       };
       
       utterance.onend = () => {
-        console.log('✅ Basic TTS ended');
+        clearTimeout(timeoutId);
+        if (hasEnded) {
+          console.log('⚠️ Basic TTS onend already handled');
+          return;
+        }
+        hasEnded = true;
+        console.log('✅ Basic TTS ended, isActive:', isActiveRef.current);
+        
+        if (!isActiveRef.current) {
+          console.log('⚠️ Demo not active, not restarting');
+          resolve();
+          return;
+        }
+        
         setTimeout(() => {
-          console.log('🎤 Restarting speech recognition...');
-          setStatus('listening');
-          startListening();
+          console.log('🎤 Restarting speech recognition after basic TTS... isActive:', isActiveRef.current);
+          if (isActiveRef.current) {
+            setStatus('listening');
+            startListening();
+            console.log('✅ Speech recognition restart initiated');
+          }
         }, 500);
         resolve();
       };
       
       utterance.onerror = (error) => {
+        clearTimeout(timeoutId);
+        if (hasEnded) {
+          console.log('⚠️ Basic TTS onerror already handled');
+          return;
+        }
+        hasEnded = true;
         console.error('❌ Basic TTS error:', error);
+        
+        if (!isActiveRef.current) {
+          console.log('⚠️ Demo not active, not restarting');
+          resolve();
+          return;
+        }
+        
         setTimeout(() => {
-          console.log('🎤 Restarting after TTS error...');
-          setStatus('listening');
-          startListening();
+          console.log('🎤 Restarting after TTS error... isActive:', isActiveRef.current);
+          if (isActiveRef.current) {
+            setStatus('listening');
+            startListening();
+            console.log('✅ Speech recognition restart after error initiated');
+          }
         }, 500);
         resolve();
       };
@@ -420,212 +649,64 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-4">
+    <main className="min-h-screen flex flex-col">
+      {/* Header */}
+      <Header 
+        isActive={isActive} 
+        onSettingsClick={() => setShowConfigPanel(true)}
+      />
+
+      {/* Configuration Panel */}
+      <ConfigPanel
+        isOpen={showConfigPanel}
+        onClose={() => setShowConfigPanel(false)}
+        aiConfig={aiConfig}
+        onAiConfigChange={setAiConfig}
+        voiceProfile={voiceProfile}
+        onVoiceProfileChange={handleVoiceProfileChange}
+        selectedLanguage={selectedLanguage}
+        onLanguageChange={setSelectedLanguage}
+        customAvatarImage={customAvatarImage}
+        onAvatarImageChange={setCustomAvatarImage}
+        enableBrowserDemo={enableBrowserDemo}
+        onBrowserDemoChange={setEnableBrowserDemo}
+        knowledgeBaseContent={knowledgeBaseContent}
+        onKnowledgeBaseUpdate={updateKnowledgeBase}
+      />
+
+      {/* Main Content */}
       <AnimatePresence mode="wait">
         {!isActive ? (
-          <motion.div
+          <LandingSection
             key="landing"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="text-center max-w-2xl"
-          >
-            {/* Free Demo Badge */}
-            <div className="inline-block mb-6">
-              <span className="glass px-4 py-2 rounded-full text-sm font-medium">
-                ✨ Free Demo - No Credit Card Required
-              </span>
-            </div>
-
-            {/* Title */}
-            <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-purple-300 via-pink-300 to-indigo-300 bg-clip-text text-transparent">
-              AI Avatar Demo
-            </h1>
-
-            {/* Description */}
-            <p className="text-xl text-white/80 mb-8">
-              Experience real-time voice conversations with an AI-powered animated avatar.
-              Just click start and begin talking!
-            </p>
-
-            {/* Feature Badges */}
-            <div className="flex flex-wrap justify-center gap-4 mb-12">
-              <span className="glass px-4 py-2 rounded-lg">🎙️ Voice Input</span>
-              <span className="glass px-4 py-2 rounded-lg">🤖 AI Powered</span>
-              <span className="glass px-4 py-2 rounded-lg">👾 Animated Avatar</span>
-            </div>
-
-            {/* Mode Selection */}
-            <div className="mb-8">
-              <ModeSelector
-                currentMode={conversationMode}
-                onModeChange={setConversationMode}
-              />
-            </div>
-
-            {/* AI Configuration Selector */}
-            <div className="mb-6">
-              <div className="text-sm text-white/60 mb-3">Choose AI Personality:</div>
-              <AIConfigSelector 
-                currentConfig={aiConfig}
-                onConfigChange={setAiConfig}
-              />
-            </div>
-
-            {/* Voice Profile Selector */}
-            <div className="mb-8">
-              <div className="text-sm text-white/60 mb-3">Select Voice Profile:</div>
-              <VoiceProfileSelector
-                currentProfile={voiceProfile}
-                onProfileChange={handleVoiceProfileChange}
-              />
-            </div>
-
-            {/* Language Selector */}
-            <div className="mb-8">
-              <div className="text-sm text-white/60 mb-3">Select Language:</div>
-              <LanguageSelector
-                currentLanguage={selectedLanguage}
-                onLanguageChange={setSelectedLanguage}
-              />
-            </div>
-
-            {/* Knowledge Base Manager */}
-            <div className="mb-8">
-              <div className="text-sm text-white/60 mb-3">Upload Training Documents:</div>
-              <KnowledgeBaseManager onUpdate={updateKnowledgeBase} />
-              {knowledgeBaseContent && (
-                <div className="mt-2 text-xs text-green-400 flex items-center gap-2">
-                  <span>✓</span>
-                  <span>AI trained on your documents - Ready to answer questions</span>
-                </div>
-              )}
-            </div>
-
-            {/* Start Button */}
-            <button
-              onClick={startDemo}
-              className="glass px-12 py-4 rounded-full text-xl font-semibold hover:bg-white/20 transition-colors"
-            >
-              Start Demo
-            </button>
-
-            {/* Debug Test Button */}
-            <button
-              onClick={async () => {
-                console.log('🧪 Testing TTS...');
-                if (voiceEngine) {
-                  await voiceEngine.speak('This is a test of the text to speech system.', {
-                    interrupt: true,
-                    onStart: () => console.log('✅ Test TTS started'),
-                    onEnd: () => console.log('✅ Test TTS ended'),
-                    onError: (error) => console.error('❌ Test TTS error:', error)
-                  });
-                } else {
-                  console.log('🔄 Testing fallback TTS...');
-                  const utterance = new SpeechSynthesisUtterance('This is a test of the fallback text to speech system.');
-                  speechSynthesis.speak(utterance);
-                }
-              }}
-              className="glass px-6 py-2 rounded-full text-sm font-medium hover:bg-white/20 transition-colors mt-4"
-            >
-              🧪 Test Audio
-            </button>
-          </motion.div>
+            conversationMode={conversationMode}
+            onModeChange={setConversationMode}
+            onStartDemo={startDemo}
+            onOpenSettings={() => setShowConfigPanel(true)}
+            knowledgeBaseActive={!!knowledgeBaseContent}
+            browserDemoActive={enableBrowserDemo}
+          />
         ) : (
-          <motion.div
-            key="demo"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="w-full max-w-7xl h-[90vh] flex flex-col"
-          >
-            {/* Mode Indicator */}
-            <div className="mb-4 text-center flex items-center justify-center gap-4">
-              <span className="glass px-4 py-2 rounded-full text-sm">
-                {conversationMode === 'voice-only' && '🎤 Voice Only Mode'}
-                {conversationMode === 'voice-avatar' && '🎭 Voice + Avatar Mode'}
-                {conversationMode === 'presentation' && '📊 Presentation Mode'}
-                {conversationMode === 'expert' && '🎓 Expert Mode'}
-              </span>
-              {knowledgeBaseContent && (
-                <span className="glass px-4 py-2 rounded-full text-sm bg-green-500/20 border-green-400/30">
-                  📚 AI Trained
-                </span>
-              )}
-            </div>
-
-            {/* Dynamic Layout Based on Mode */}
-            {conversationMode === 'voice-only' ? (
-              // Voice Only Layout - Minimal UI
-              <div className="flex-1 flex flex-col items-center justify-center">
-                <div className="glass rounded-3xl p-12 text-center max-w-2xl">
-                  <div className="text-6xl mb-6">🎤</div>
-                  <div className="text-2xl font-semibold mb-4">
-                    {status === 'idle' && 'Ready'}
-                    {status === 'listening' && 'Listening...'}
-                    {status === 'processing' && 'Processing...'}
-                    {status === 'speaking' && 'Speaking...'}
-                  </div>
-                  <div className="text-white/60 mb-8">
-                    Pure voice interaction - no visual distractions
-                  </div>
-                  
-                  {/* End Call Button */}
-                  <button
-                    onClick={endDemo}
-                    className="glass px-6 py-3 rounded-full font-semibold hover:bg-red-500/20 transition-colors"
-                  >
-                    End Session
-                  </button>
-                </div>
-              </div>
-            ) : conversationMode === 'presentation' ? (
-              // Presentation Layout
-              <div className="flex-1 flex gap-6">
-                <div className="flex-1 glass rounded-3xl p-8 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="text-8xl mb-4">📊</div>
-                    <h3 className="text-2xl font-semibold mb-4">Presentation Mode</h3>
-                    <p className="text-white/60 mb-6">
-                      Interactive presentations with AI guidance
-                    </p>
-                    <div className="glass px-4 py-2 rounded-lg">
-                      Slide 1 of 5: Introduction
-                    </div>
-                  </div>
-                </div>
-                <div className="flex-1">
-                  <ChatPanel messages={messages} status={status} />
-                </div>
-              </div>
-            ) : (
-              // Default Voice + Avatar Layout
-              <div className="flex-1 flex flex-col lg:flex-row gap-6">
-                {/* Left Side - Avatar */}
-                <div className="flex-1 flex flex-col">
-                  <Avatar status={status} />
-                  
-                  {/* End Call Button */}
-                  <button
-                    onClick={endDemo}
-                    className="mt-4 glass px-6 py-3 rounded-full font-semibold hover:bg-red-500/20 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <span className="text-2xl">✕</span>
-                    End Call
-                  </button>
-                </div>
-
-                {/* Right Side - Chat Panel */}
-                <div className="flex-1">
-                  <ChatPanel messages={messages} status={status} />
-                </div>
-              </div>
-            )}
-          </motion.div>
+          <ActiveSession
+            key="session"
+            conversationMode={conversationMode}
+            messages={messages}
+            status={status}
+            avatarAppearance={avatarAppearance}
+            customAvatarImage={customAvatarImage}
+            onAvatarAppearanceChange={setAvatarAppearance}
+            onEndDemo={endDemo}
+            knowledgeBaseContent={knowledgeBaseContent}
+            enableBrowserDemo={enableBrowserDemo}
+            showBrowserDemo={showBrowserDemo}
+            onToggleBrowserDemo={() => setShowBrowserDemo(!showBrowserDemo)}
+            sessionId={sessionId}
+          />
         )}
       </AnimatePresence>
+
+      {/* Footer - Only show when not in active session */}
+      {!isActive && <Footer />}
     </main>
   );
 }

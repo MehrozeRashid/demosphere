@@ -1,0 +1,71 @@
+Q&A Knowledge Base - Customer Support Example
+
+=== BUSINESS INFORMATION ===
+
+Q: What are your business hours?
+A: We are open Monday to Friday from 9 AM to 6 PM EST. We are closed on weekends and major holidays.
+
+Q: How can I contact customer support?
+A: You can reach our customer support team by email at support@example.com, by phone at 1-800-123-4567, or through our live chat on the website during business hours.
+
+Q: Where is your company located?
+A: Our headquarters is located at 123 Main Street, New York, NY 10001. We also have offices in Los Angeles and Chicago.
+
+=== ORDERS & SHIPPING ===
+
+Q: How do I track my order?
+A: Once your order ships, you'll receive a tracking number via email. You can use this number on our website's tracking page or directly on the carrier's website to see real-time updates.
+
+Q: How long does shipping take?
+A: Standard shipping takes 3-5 business days within the US. Express shipping (1-2 days) and overnight options are also available at checkout for an additional fee.
+
+Q: Do you offer international shipping?
+A: Yes, we ship to over 50 countries worldwide. Shipping costs and delivery times vary by location. International orders typically arrive within 7-14 business days.
+
+Q: What if my package is lost or damaged?
+A: If your package is lost or arrives damaged, please contact our support team within 48 hours with photos of the damage. We'll send a replacement or issue a full refund immediately.
+
+=== RETURNS & REFUNDS ===
+
+Q: What is your return policy?
+A: We offer a 30-day money-back guarantee on all products. Items must be unused and in original packaging. Contact our support team to initiate a return and receive a prepaid shipping label.
+
+Q: How long do refunds take?
+A: Refunds are processed within 3-5 business days after we receive your returned item. The refund will appear in your original payment method within 5-10 business days.
+
+Q: Can I exchange an item?
+A: Yes, we offer free exchanges within 30 days. Simply return your original item and place a new order for the item you want. We'll refund the original purchase once we receive it.
+
+=== PAYMENTS ===
+
+Q: What payment methods do you accept?
+A: We accept all major credit cards (Visa, MasterCard, American Express, Discover), PayPal, Apple Pay, Google Pay, and bank transfers for large orders.
+
+Q: Is my payment information secure?
+A: Absolutely. We use industry-standard SSL encryption and are PCI DSS compliant. We never store your full credit card information on our servers. All transactions are processed through secure payment gateways.
+
+Q: Do you offer payment plans?
+A: Yes, we partner with Affirm and Klarna to offer flexible payment plans. You can split your purchase into 4 interest-free payments or choose longer terms with low interest rates.
+
+=== ORDERS ===
+
+Q: Can I change or cancel my order?
+A: Orders can be modified or cancelled within 2 hours of placement. After that, the order enters processing and cannot be changed. Please contact support immediately if you need to make changes.
+
+Q: Do you offer bulk discounts?
+A: Yes, we offer volume discounts for orders of 10 or more units. Contact our sales team at sales@example.com for a custom quote. Discounts range from 10% to 30% depending on quantity.
+
+Q: Can I use multiple discount codes?
+A: No, only one discount code can be applied per order. The system will automatically apply the code that gives you the best discount.
+
+=== PRODUCTS ===
+
+Q: Are your products under warranty?
+A: Yes, all products come with a 1-year manufacturer's warranty covering defects in materials and workmanship. Extended warranty options are available at checkout.
+
+Q: Do you offer gift wrapping?
+A: Yes, we offer complimentary gift wrapping for all orders. Select the gift wrap option at checkout and include a personalized message.
+
+Q: Are your products eco-friendly?
+A: We are committed to sustainability. Our products are made from recycled materials when possible, and we use biodegradable packaging. We're also carbon-neutral certified.
+
